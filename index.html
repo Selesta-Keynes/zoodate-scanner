@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Сканер штрихкодов</title>
-  <script src="https://telegram.org"></script>
+  <title>Сканер v2</title>
+  <script>
+    document.write('<scr' + 'ipt src="https://telegram.org"></scr' + 'ipt>');
+  </script>
   <style>
     body {
       margin: 0; padding: 16px;
@@ -35,11 +37,11 @@
     <video id="video" autoplay playsinline muted></video>
     <div class="aim"></div>
   </div>
-  <div id="status">Запрашиваю доступ к камере...</div>
+  <div id="status">Запрашиваю доступ к камере (v2)...</div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) tg.expand();
 
     const video = document.getElementById('video');
     const statusEl = document.getElementById('status');
@@ -76,7 +78,7 @@
                 if (navigator.vibrate) navigator.vibrate(100);
                 statusEl.innerText = '✅ Считано: ' + code;
                 stream.getTracks().forEach(t => t.stop());
-                tg.sendData(code);
+                if (tg) tg.sendData(code);
                 return;
               }
             } catch (e) {}
@@ -84,10 +86,10 @@
           };
           requestAnimationFrame(scanLoop);
         } else {
-          statusEl.innerText = '⚠️ На этом телефоне (iOS/старый браузер) встроенный сканер не поддерживается — введите цифры вручную в чат.';
+          statusEl.innerText = '⚠️ На этом телефоне встроенный сканер не поддерживается — введите цифры вручную в чат.';
         }
       } catch (err) {
-        statusEl.innerText = '❌ Нет доступа к камере: ' + err.message + '. Разрешите камеру для Telegram в настройках телефона.';
+        statusEl.innerText = '❌ Нет доступа к камере: ' + err.message;
       }
     }
 
